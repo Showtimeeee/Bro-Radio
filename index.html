@@ -59,7 +59,7 @@
                     <span class="winamp-version">5.666</span>
                 </div>
                 <div class="winamp-controls">
-                    <button class="winamp-btn theme" id="theme-btn" type="button" title="Сменить тему (T)" aria-label="Сменить тему" aria-expanded="false">
+                    <button class="winamp-btn theme" id="theme-btn" type="button" title="Следующая тема (T)" aria-label="Следующая тема">
                         <span class="theme-swatch" aria-hidden="true"></span>
                     </button>
                     <button class="winamp-btn minimize" type="button">─</button>
@@ -68,17 +68,12 @@
                 </div>
             </div>
 
-            <!-- Выбор темы -->
-            <div class="theme-panel" id="theme-panel" hidden>
-                <div class="theme-panel-title">ТЕМА ПЛЕЕРА</div>
-                <div class="theme-list" id="theme-list"></div>
-            </div>
-            
             <!-- Main Player -->
             <div class="winamp-main">
                 <!-- Spectrum Display -->
                 <div class="spectrum-display">
                     <div class="spectrum-bars"></div>
+                    <div class="play-state" id="play-state" data-state="idle" hidden></div>
                     <div class="station-info" id="station-code-display">STATION: LOADING...</div>
                 </div>
                 

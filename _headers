@@ -1,11 +1,11 @@
+# Заголовки для Netlify / Cloudflare Pages.
+# На nginx этот файл игнорируется — кэш настраивается в конфиге сервера.
+
+# В именах файлов нет хэша версии, поэтому долгий кэш опасен:
+# после обновления браузер может месяцами показывать старый app.js.
+# max-age=0 + must-revalidate = браузер каждый раз спрашивает сервер,
+# но получает быстрый ответ 304, если файл не менялся.
 /*
-  Cache-Control: public, max-age=86400
-
-/*.js
-  Cache-Control: public, max-age=31536000
-
-/*.css
-  Cache-Control: public, max-age=31536000
-
-/*.html
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

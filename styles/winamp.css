@@ -84,75 +84,16 @@
     display: block;
     background: var(--accent);
     box-shadow: 0 0 6px var(--accent);
+    transition: box-shadow 0.15s, transform 0.15s;
 }
 
-.theme-panel {
-    position: absolute;
-    top: 27px;
-    right: 6px;
-    z-index: 60;
-    width: 220px;
-    padding: 8px;
-    background: var(--bg-darker);
-    border: 1px solid var(--accent);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 12px rgba(var(--accent-rgb), 0.25);
+.winamp-btn.theme:hover .theme-swatch {
+    box-shadow: 0 0 12px var(--accent);
+    transform: scale(1.15);
 }
 
-.theme-panel[hidden] {
-    display: none;
-}
-
-.theme-panel-title {
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    letter-spacing: 1px;
-    color: var(--accent);
-    text-align: center;
-    margin-bottom: 8px;
-}
-
-.theme-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-}
-
-.theme-option {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 7px;
-    background: transparent;
-    border: 1px solid var(--border-color);
-    color: var(--text-secondary);
-    font-family: 'Courier New', monospace;
-    font-size: 10px;
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.theme-option:hover {
-    background: var(--bg-medium);
-    color: #fff;
-    border-color: var(--border-hover);
-}
-
-.theme-option.active {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.theme-option.active .theme-dot {
-    box-shadow: 0 0 8px currentColor, 0 0 0 2px rgba(var(--accent-rgb), 0.25);
-}
-
-.theme-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: none;
-    box-shadow: 0 0 5px currentColor;
+.winamp-btn.theme:active .theme-swatch {
+    transform: scale(0.9);
 }
 
 /* Spectrum Display — LED peak meter в духе Winamp 2.x */
@@ -229,6 +170,60 @@
     text-align: center;
     letter-spacing: 1px;
     border-top: 1px solid #333;
+}
+
+/* Индикатор состояния: CONNECTING / BUFFERING / LIVE / PAUSE / ERROR */
+.play-state {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    padding: 1px 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    line-height: 14px;
+    color: var(--accent);
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid currentColor;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.play-state[hidden] {
+    display: none;
+}
+
+.play-state[data-state="connecting"],
+.play-state[data-state="buffering"] {
+    color: #ffcc00;
+    animation: play-state-blink 0.9s steps(2, end) infinite;
+}
+
+.play-state[data-state="playing"] {
+    color: var(--accent);
+    text-shadow: 0 0 6px var(--accent);
+}
+
+.play-state[data-state="paused"] {
+    color: #888;
+}
+
+.play-state[data-state="error"] {
+    color: #ff5555;
+}
+
+@keyframes play-state-blink {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .play-state {
+        animation: none !important;
+    }
 }
 
 /* Tabs */

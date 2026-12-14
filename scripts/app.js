@@ -90,6 +90,7 @@ function handlePlaying() {
     lastProgressAt = Date.now();
     consecutiveErrors = 0;
     reconnectAttempts = 0;
+    setPlayState('playing');
 
     document.getElementById('play-btn')?.classList.add('playing');
 
@@ -108,6 +109,7 @@ function handlePlaying() {
 
 function handleBuffering() {
     if (!desiredPlaying || audioElement.paused) return;
+    setPlayState('buffering');
     setStatus('⏳ Буферизация…');
 }
 
@@ -143,6 +145,7 @@ function handleAudioEnded() {
         isPlaying = false;
         document.getElementById('play-btn')?.classList.remove('playing');
         setStatus('Воспроизведение завершено');
+        setPlayState('idle');
         setMediaSessionState('none');
     }
 }
@@ -162,6 +165,7 @@ function handleStreamFailure(err) {
         isPlaying = false;
         document.getElementById('play-btn')?.classList.remove('playing');
         setStatus('❌ Станции недоступны. Проверьте соединение.');
+        setPlayState('error');
         return;
     }
 
@@ -184,10 +188,12 @@ function scheduleReconnect(reason) {
         isPlaying = false;
         document.getElementById('play-btn')?.classList.remove('playing');
         setStatus('❌ Поток недоступен');
+        setPlayState('error');
         return;
     }
 
     const delay = Math.min(1000 * Math.pow(2, reconnectAttempts - 1), 15000);
+    setPlayState('connecting');
     setStatus(`🔄 ${reason}. Переподключение через ${Math.round(delay / 1000)} с…`);
 
     clearTimeout(reconnectTimer);
@@ -264,6 +270,7 @@ async function playAudio() {
     }
 
     desiredPlaying = true;
+    setPlayState('connecting');
     setStatus(`⏳ Подключение: ${currentStation.code}…`);
 
     try {
@@ -271,6 +278,7 @@ async function playAudio() {
     } catch (err) {
         if (err && err.name === 'NotAllowedError') {
             desiredPlaying = false;
+            setPlayState('idle');
             setStatus('⚠️ Автозапуск заблокирован — нажмите ▶');
         } else {
             handleStreamFailure(err);
@@ -287,6 +295,7 @@ function pauseAudio() {
     document.getElementById('play-btn')?.classList.remove('playing');
     document.querySelectorAll('.station-item.playing').forEach(item => item.classList.remove('playing'));
 
+    setPlayState('paused');
     setStatus('⏸ Пауза');
     setMediaSessionState('paused');
     // Метаданные НЕ обнуляем: иначе локскрин теряет название станции.
@@ -306,6 +315,7 @@ function stopAudio() {
     document.getElementById('play-btn')?.classList.remove('playing');
     document.querySelectorAll('.station-item.playing').forEach(item => item.classList.remove('playing'));
 
+    setPlayState('idle');
     setStatus('⏹ Остановлено');
     setMediaSessionState('none');
 }
@@ -813,14 +823,8 @@ function updateThemeUI() {
     const btn = document.getElementById('theme-btn');
     if (btn) {
         btn.title = `Тема: ${theme.name} (T)`;
-        btn.setAttribute('aria-label', `Тема: ${theme.name}. Сменить тему`);
+        btn.setAttribute('aria-label', `Тема: ${theme.name}. Следующая тема`);
     }
-
-    document.querySelectorAll('.theme-option').forEach(option => {
-        const active = option.dataset.theme === currentTheme;
-        option.classList.toggle('active', active);
-        option.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
 
     // Цвет адресной строки мобильного браузера
     const meta = document.getElementById('theme-color');
@@ -831,82 +835,42 @@ function updateThemeUI() {
     }
 }
 
-function buildThemeList() {
-    const list = document.getElementById('theme-list');
-    if (!list || list.childElementCount) return;
+let themeStatusTimer = null;
 
-    THEMES.forEach(theme => {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'theme-option';
-        option.dataset.theme = theme.id;
-        option.title = theme.name;
+function flashThemeStatus(name) {
+    const el = document.getElementById('status-text');
+    if (!el) return;
 
-        const dot = document.createElement('span');
-        dot.className = 'theme-dot';
-        dot.style.background = theme.color;
-        dot.style.color = theme.color;
+    const message = `🎨 Тема: ${name}`;
+    el.textContent = message;
 
-        const label = document.createElement('span');
-        label.textContent = theme.name;
+    clearTimeout(themeStatusTimer);
+    themeStatusTimer = setTimeout(() => {
+        // Если статус успел обновиться сам (буферизация, пауза и т.п.) — не трогаем
+        if (el.textContent !== message) return;
 
-        option.append(dot, label);
-        option.addEventListener('click', () => {
-            applyTheme(theme.id, true);
-            closeThemePanel();
-        });
-
-        list.appendChild(option);
-    });
-}
-
-function openThemePanel() {
-    const panel = document.getElementById('theme-panel');
-    if (!panel) return;
-    panel.hidden = false;
-    document.getElementById('theme-btn')?.setAttribute('aria-expanded', 'true');
-    updateThemeUI();
-}
-
-function closeThemePanel() {
-    const panel = document.getElementById('theme-panel');
-    if (!panel) return;
-    panel.hidden = true;
-    document.getElementById('theme-btn')?.setAttribute('aria-expanded', 'false');
-}
-
-function toggleThemePanel() {
-    const panel = document.getElementById('theme-panel');
-    if (!panel) return;
-    if (panel.hidden) openThemePanel(); else closeThemePanel();
+        if (currentStation) {
+            el.textContent = desiredPlaying
+                ? `▶ ${currentStation.code}`
+                : `Выбрана: ${currentStation.code}`;
+        } else {
+            el.textContent = 'Выберите станцию для воспроизведения';
+        }
+    }, 1500);
 }
 
 function cycleTheme() {
     const index = THEMES.findIndex(t => t.id === currentTheme);
     const next = THEMES[(index + 1) % THEMES.length];
     applyTheme(next.id, true);
+    flashThemeStatus(next.name);
 }
 
 function setupThemes() {
-    buildThemeList();
     applyTheme(getSavedTheme(), false);
 
-    document.getElementById('theme-btn')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleThemePanel();
-    });
-
-    // Клик мимо панели закрывает её
-    document.addEventListener('click', (e) => {
-        const panel = document.getElementById('theme-panel');
-        if (!panel || panel.hidden) return;
-        if (panel.contains(e.target)) return;
-        if (document.getElementById('theme-btn')?.contains(e.target)) return;
-        closeThemePanel();
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeThemePanel();
+    document.getElementById('theme-btn')?.addEventListener('click', () => {
+        cycleTheme();
     });
 }
 
@@ -1060,6 +1024,25 @@ function toggleMute() {
 }
 
 // === МЕЛОЧИ ===
+const PLAY_STATE_LABELS = {
+    idle: '',
+    connecting: 'CONNECTING…',
+    buffering: 'BUFFERING…',
+    playing: '● LIVE',
+    paused: '⏸ PAUSE',
+    error: '✕ ERROR'
+};
+
+function setPlayState(state) {
+    const el = document.getElementById('play-state');
+    if (!el) return;
+
+    const label = PLAY_STATE_LABELS[state] || '';
+    el.dataset.state = state;
+    el.textContent = label;
+    el.hidden = !label;
+}
+
 function setStatus(text) {
     const el = document.getElementById('status-text');
     if (el) el.textContent = text;
