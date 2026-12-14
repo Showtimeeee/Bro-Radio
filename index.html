@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="theme-color" content="#0a0a0a">
     <title>Bro-Radio</title>
+
+    <!-- Тема применяется до первой отрисовки, чтобы не было вспышки классической -->
+    <script>
+        try {
+            var savedTheme = localStorage.getItem('broRadioTheme');
+            if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+        } catch (e) {}
+    </script>
     
     <!-- ========== PRELOAD & PREFETCH ========== -->
     <link rel="preconnect" href="https://radio.garden">
@@ -50,10 +59,19 @@
                     <span class="winamp-version">5.666</span>
                 </div>
                 <div class="winamp-controls">
-                    <button class="winamp-btn minimize">─</button>
-                    <button class="winamp-btn maximize">□</button>
-                    <button class="winamp-btn close">×</button>
+                    <button class="winamp-btn theme" id="theme-btn" type="button" title="Сменить тему (T)" aria-label="Сменить тему" aria-expanded="false">
+                        <span class="theme-swatch" aria-hidden="true"></span>
+                    </button>
+                    <button class="winamp-btn minimize" type="button">─</button>
+                    <button class="winamp-btn maximize" type="button">□</button>
+                    <button class="winamp-btn close" type="button">×</button>
                 </div>
+            </div>
+
+            <!-- Выбор темы -->
+            <div class="theme-panel" id="theme-panel" hidden>
+                <div class="theme-panel-title">ТЕМА ПЛЕЕРА</div>
+                <div class="theme-list" id="theme-list"></div>
             </div>
             
             <!-- Main Player -->
@@ -116,14 +134,14 @@
         
         <!-- Quick Help -->
         <div class="quick-help">
-            <p><kbd>Пробел</kbd> Play/Pause • <kbd>← →</kbd> Переключение • <kbd>+/-</kbd> Громкость</p>
+            <p><kbd>Пробел</kbd> Play/Pause • <kbd>← →</kbd> Переключение • <kbd>+/-</kbd> Громкость • <kbd>T</kbd> Тема</p>
         </div>
         
         <!-- Footer -->
         <footer class="app-footer">
             <div class="footer-content">
                 <div class="footer-info">
-                    <span class="footer-version">v2.2</span>
+                    <span class="footer-version">v3.1</span>
                     <span class="footer-separator">•</span>
                     <span class="footer-separator">2026</span>
                     <span class="footer-separator">•</span>
@@ -137,49 +155,16 @@
         </footer>
     </div>
     
-    <!-- Hidden Audio Player - с атрибутами для мобильных -->
+    <!--
+        Аудио-элемент ОБЯЗАТЕЛЬНО должен быть в DOM:
+        именно это (плюс playsinline) позволяет iOS/iPadOS продолжать
+        воспроизведение при блокировке экрана и при сворачивании браузера.
+        Атрибут crossorigin здесь намеренно отсутствует.
+    -->
     <audio id="audio-player" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 
     <!-- JavaScript -->
     <script src="scripts/stations.js"></script>
-    <script src="scripts/utils.js" defer></script>
     <script src="scripts/app.js" defer></script>
-    
-    <!-- Простое решение для фонового воспроизведения -->
-    <script>
-    // Минимальный код для фонового воспроизведения
-    document.addEventListener('DOMContentLoaded', function() {
-        const audio = document.getElementById('audio-player');
-        
-        // Восстанавливаем воспроизведение если браузер остановил
-        audio.addEventListener('pause', function() {
-            if (document.hidden && this.src && !this.paused) {
-                setTimeout(() => {
-                    if (document.hidden && this.paused) {
-                        this.play().catch(() => {});
-                    }
-                }, 100);
-            }
-        });
-        
-        // Для iOS - возобновляем при касании
-        document.addEventListener('touchstart', function() {
-            if (audio.paused && audio.src) {
-                audio.play().catch(() => {});
-            }
-        });
-        
-        // Активируем аудио контекст при первом касании
-        document.addEventListener('touchstart', function activateAudio() {
-            if (window.AudioContext) {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                if (ctx.state === 'suspended') {
-                    ctx.resume();
-                }
-            }
-            document.removeEventListener('touchstart', activateAudio);
-        }, { once: true });
-    });
-    </script>
 </body>
 </html>

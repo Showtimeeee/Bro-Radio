@@ -10,11 +10,12 @@
     user-select: none;
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
     margin-top: 5px;
+    position: relative;
 }
 
 /* Winamp Header */
 .winamp-header {
-    background: linear-gradient(to right, #000066, #000033);
+    background: linear-gradient(to right, var(--title-from), var(--title-to));
     color: white;
     padding: 4px 8px;
     display: flex;
@@ -32,8 +33,8 @@
 .winamp-text {
     font-size: 14px;
     letter-spacing: 1px;
-    color: #00ff00;
-    text-shadow: 0 0 5px #00ff00;
+    color: var(--accent);
+    text-shadow: 0 0 5px var(--accent);
 }
 
 .winamp-version {
@@ -70,10 +71,97 @@
     color: white;
 }
 
-/* Spectrum Display - Оптимизированная версия */
+/* ===== Переключатель темы ===== */
+.winamp-btn.theme {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-swatch {
+    width: 10px;
+    height: 10px;
+    display: block;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+
+.theme-panel {
+    position: absolute;
+    top: 27px;
+    right: 6px;
+    z-index: 60;
+    width: 220px;
+    padding: 8px;
+    background: var(--bg-darker);
+    border: 1px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 12px rgba(var(--accent-rgb), 0.25);
+}
+
+.theme-panel[hidden] {
+    display: none;
+}
+
+.theme-panel-title {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.theme-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 7px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.theme-option:hover {
+    background: var(--bg-medium);
+    color: #fff;
+    border-color: var(--border-hover);
+}
+
+.theme-option.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.theme-option.active .theme-dot {
+    box-shadow: 0 0 8px currentColor, 0 0 0 2px rgba(var(--accent-rgb), 0.25);
+}
+
+.theme-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: 0 0 5px currentColor;
+}
+
+/* Spectrum Display — LED peak meter в духе Winamp 2.x */
 .spectrum-display {
-    background: #000;
-    height: 60px;
+    background-color: #000;
+    background-image:
+        repeating-linear-gradient(to right, rgba(var(--accent-rgb), 0.06) 0 1px, transparent 1px 10px),
+        repeating-linear-gradient(to top, rgba(var(--accent-rgb), 0.05) 0 1px, transparent 1px 12px);
+    height: 78px;
     margin: 10px;
     border: 1px solid var(--border-color);
     position: relative;
@@ -85,16 +173,47 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding: 0 10px;
     gap: 2px;
+    /* снизу оставляем место под строку со станцией */
+    padding: 8px 10px 24px;
 }
 
 .spectrum-bar {
-    min-width: 4px;
-    background: linear-gradient(to top, #00ff00, #009900);
-    border-radius: 1px;
-    transition: height 0.25s ease-out;
-    will-change: height;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 3px;
+    max-width: 12px;
+    height: 100%;
+    background: rgba(var(--accent-rgb), 0.04);
+}
+
+/* Заливка: светодиодные сегменты, обрезаются сверху через clip-path */
+.spectrum-fill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-image: repeating-linear-gradient(
+        to top,
+        var(--accent) 0 3px,
+        rgba(0, 0, 0, 0) 3px 5px
+    );
+    -webkit-clip-path: inset(100% 0 0 0);
+    clip-path: inset(100% 0 0 0);
+    will-change: clip-path;
+}
+
+/* Падающая "шапка" пика */
+.spectrum-peak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    bottom: 0;
+    background: var(--accent-soft);
+    opacity: 0;
+    will-change: bottom, opacity;
 }
 
 .station-info {
@@ -106,7 +225,7 @@
     padding: 4px 8px;
     font-family: 'Courier New', monospace;
     font-size: 11px;
-    color: #00ff00;
+    color: var(--accent);
     text-align: center;
     letter-spacing: 1px;
     border-top: 1px solid #333;
@@ -144,8 +263,8 @@
 }
 
 .tab-btn.active {
-    background: var(--accent-green);
-    color: black;
+    background: var(--accent);
+    color: var(--accent-contrast);
     font-weight: bold;
 }
 
@@ -160,7 +279,7 @@
     padding: 6px 30px 6px 30px;
     background: var(--bg-darker);
     border: 1px solid var(--border-color);
-    color: var(--accent-green);
+    color: var(--accent);
     font-family: 'Courier New', monospace;
     font-size: 11px;
 }
@@ -171,14 +290,14 @@
 
 .search-box input:focus {
     outline: none;
-    border-color: var(--accent-green);
+    border-color: var(--accent);
 }
 
 .search-icon {
     position: absolute;
     left: 8px;
     top: 6px;
-    color: var(--accent-green);
+    color: var(--accent);
     font-size: 12px;
 }
 
@@ -199,12 +318,12 @@
 .search-result-item {
     padding: 5px 10px;
     cursor: pointer;
-    border-bottom: 1px solid #404040;
+    border-bottom: 1px solid var(--border-soft);
 }
 
 .search-result-item:hover {
     background: var(--bg-medium);
-    color: var(--accent-green);
+    color: var(--accent);
 }
 
 /* Station Window */
@@ -227,7 +346,7 @@
 }
 
 .station-count {
-    color: var(--accent-green);
+    color: var(--accent);
     font-family: 'Courier New', monospace;
 }
 
@@ -238,7 +357,7 @@
 
 .station-item {
     padding: 8px 10px;
-    border-bottom: 1px solid #404040;
+    border-bottom: 1px solid var(--border-soft);
     cursor: pointer;
     display: flex;
     justify-content: space-between;
@@ -253,24 +372,34 @@
 }
 
 .station-item.active {
-    background: var(--accent-green);
-    color: black;
+    background: var(--accent);
+    color: var(--accent-contrast);
     font-weight: bold;
 }
 
 .station-code {
-    color: var(--accent-green);
+    color: var(--accent);
     letter-spacing: 1px;
 }
 
 .station-item.active .station-code {
-    color: black;
+    color: var(--accent-contrast);
 }
 
 .station-bitrate {
     font-size: 10px;
     color: #666;
     font-family: 'Courier New', monospace;
+}
+
+/* Пустые вкладки (избранное/история) */
+.station-empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: #777;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 /* Player Controls */
@@ -305,7 +434,7 @@
 
 .ctrl-btn:hover {
     background: linear-gradient(to bottom, #444, #333);
-    border-color: var(--accent-green);
+    border-color: var(--accent);
     transform: scale(1.05);
 }
 
@@ -315,7 +444,15 @@
 }
 
 .ctrl-btn.play {
-    color: #00ff00;
+    color: var(--accent);
+}
+
+/* Кнопка Play показывает, что эфир идёт */
+.ctrl-btn.play.playing {
+    color: var(--accent-contrast);
+    background: linear-gradient(to bottom, var(--accent), var(--accent-dim));
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
 }
 
 .ctrl-btn.pause {
@@ -332,7 +469,7 @@
 .vol-label {
     font-weight: bold;
     min-width: 30px;
-    color: var(--accent-green);
+    color: var(--accent);
 }
 
 .vol-slider {
@@ -348,7 +485,7 @@
     -webkit-appearance: none;
     width: 16px;
     height: 24px;
-    background: var(--accent-green);
+    background: var(--accent);
     cursor: pointer;
     border: 1px solid var(--border-color);
     border-radius: 3px;
@@ -357,7 +494,7 @@
 .vol-slider::-moz-range-thumb {
     width: 16px;
     height: 24px;
-    background: var(--accent-green);
+    background: var(--accent);
     cursor: pointer;
     border: 1px solid var(--border-color);
     border-radius: 3px;
@@ -367,7 +504,7 @@
     min-width: 40px;
     text-align: right;
     font-family: 'Courier New', monospace;
-    color: var(--accent-green);
+    color: var(--accent);
     font-weight: bold;
 }
 
@@ -389,7 +526,7 @@
 }
 
 .bitrate {
-    color: var(--accent-green);
+    color: var(--accent);
     font-family: 'Courier New', monospace;
     font-weight: bold;
 }
@@ -405,7 +542,7 @@
 }
 
 .station-list::-webkit-scrollbar-thumb {
-    background: #404040;
+    background: var(--border-soft);
     border: 1px solid var(--border-color);
     border-radius: 6px;
 }
@@ -440,12 +577,16 @@
     }
     
     .spectrum-display {
-        height: 50px;
+        height: 66px;
         margin: 8px;
     }
     
+    .spectrum-bars {
+        padding: 6px 8px 22px;
+    }
+    
     .spectrum-bar {
-        min-width: 3px;
+        min-width: 2px;
     }
     
     .control-row {
@@ -479,7 +620,7 @@
     }
     
     .spectrum-display {
-        height: 45px;
+        height: 58px;
     }
     
     .spectrum-bar {
@@ -498,7 +639,7 @@
 }
 
 .footer-contact .footer-email {
-    color: #00FF00;
+    color: var(--accent);
     font-family: Verdana, sans-serif;
     font-size: 14px;
     text-decoration: none;
