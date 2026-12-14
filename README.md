@@ -6,6 +6,8 @@
 
 🌐 **Live:** [https://bro-radio.tuqo.app/](https://bro-radio.tuqo.app/)
 
+🌐 **Live:** [https://bro-radio.onrender.com/](https://bro-radio.onrender.com/)
+
 
 ## ✨ Особенности
 
@@ -22,24 +24,9 @@
 - Горячие клавиши
 - Поддержка мобильных устройств
 
+---
 
-
-## Локальный запуск
-```bash
-# Клонировать репозиторий
-git clone https://github.com/yourusername/bro-radio.git
-
-# Перейти в директорию проекта
-cd bro-radio
-
-# Открыть index.html в браузере
-# Или запустить локальный сервер:
-python server.py 8080
-
-# Без server.py:
-python -m http.server 8080
-
-# Или использовать Live Server:
-npm install -g live-server
-live-server
+[![Web Radio](https://img.shields.io/badge/🎧_Web_Radio-ff69b4?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Status-Online-success?style=for-the-badge)](#)
+[![Live](https://img.shields.io/badge/Live-46a2f1?style=for-the-badge)](https://bro-radio.onrender.com/)
 
