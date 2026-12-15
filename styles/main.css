@@ -16,10 +16,10 @@
     --border-hover: #505050;
 
     /* Акцент: спектр, активные элементы, подсветка */
-    --accent: #2bff62;
-    --accent-rgb: 43, 255, 98;
-    --accent-dim: #0a9c2a;
-    --accent-soft: #c9ffd4;
+    --accent: #29b84a;
+    --accent-rgb: 41, 184, 74;
+    --accent-dim: #167a2f;
+    --accent-soft: #bfe9c8;
     --accent-contrast: #001a06;
 
     /* Заголовок окна */

@@ -1,8 +1,9 @@
 // База радиостанций
 const stations = [
     // ========== РУССКИЕ РАДИОСТАНЦИИ ==========
-    { code: "Маруся ФМ", url: "https://radio.garden/api/ara/content/listen/0wrhdLW3/channel.mp3", bitrate: "128" },
+    { code: "Радио ENERGY", url: "https://srv01.gpmradio.ru:8443/stream/air/aac/64/99", bitrate: "128" },
     { code: "Европа Плюс", url: "https://ep128.hostingradio.ru:8030/ep128", bitrate: "128" },
+    { code: "Маруся ФМ", url: "https://radio.garden/api/ara/content/listen/0wrhdLW3/channel.mp3", bitrate: "128" },
     { code: "Наше Радио", url: "https://nashe1.hostingradio.ru/nashe-256", bitrate: "256" },
     { code: "Новое Радио", url: "https://radio.garden/api/ara/content/listen/hTfe1XIo/channel.mp3", bitrate: "128" },
     { code: "Кавказ Хит", url: "https://radio.garden/api/ara/content/listen/NOchthUJ/channel.mp3", bitrate: "128" },
